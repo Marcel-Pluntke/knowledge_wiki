@@ -19,6 +19,7 @@ const sections: TopicSection[] = [
   ]},
   {key: 'automation', title: 'Automation', description: 'Skripte, Automatisierung und wiederverwendbare Arbeitsabläufe.', articles: [
     article('automation', 'Automation'),
+    article('automation/excel-vba-dynamische-berichtsseiten', 'Excel VBA: Dynamische Berichtsseiten'),
   ]},
   {key: 'wincc', title: 'WinCC OA', description: 'CTRL-Programmierung, Panels und grafische Anpassungen.', articles: [
     article('wincc-oa/wincc-oa-ctrl-links', 'CTRL – Programmiersprache und Links'),
