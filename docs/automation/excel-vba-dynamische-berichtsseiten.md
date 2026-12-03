@@ -1,92 +1,83 @@
 ---
 title: "Excel VBA: Dynamische Berichtsseiten"
-description: "Seitenzahl einmal aus Excel-Rohdaten lesen, an ein VBA-Modul übergeben und den Bericht passend aufbauen."
+description: "Die Rohdatei bleibt über Modul 2 auswählbar. Drei Abläufe zeigen, wie die Berichtsvorlage die richtige Seitenzahl erhält."
 ---
 
-Die Berichtsvorlage reserviert Platz für ein Kapitel, bevor sie die fertige Auswertung übernimmt. Sobald die Rohdaten nicht mehr immer zwei Seiten ergeben, braucht der Ablauf eine verlässliche Seitenzahl vor dem Kopieren.
+## Ausgangslage
 
-**Empfehlung:** Wenn die Rohdatei die endgültige Zahl der Berichtsseiten bereits kennt, liest die Berichtsvorlage sie einmal und übergibt denselben Wert an die Auswertungsmappe. Wenn erst die Auswertung die endgültige Zahl kennt, bekommt das Modul einen Vorbereitungsschritt, der sie zurückgibt.
+1. Die **Berichtsvorlage** liest die feste `2` aus einem versteckten Blatt und plant zwei Seiten für das Temperaturkapitel ein.
+2. Erst danach startet die **Temperaturauswertung (Modul 2)**. Dort wird die Rohdaten-Excel über einen Dateiauswahldialog ausgewählt, geöffnet und ausgewertet.
+3. Aus der Auswertung werden bisher immer die **ersten zwei Seiten** in den Bericht kopiert. In der Rohdaten-Excel steht die korrekte Seitenzahl bereits in einer Zelle.
 
-## Drei Ansätze
+**Entscheidend:** Vor dem Dateidialog kennt der Bericht die richtige Zahl noch nicht. Der Dialog kann in Modul 2 bleiben. Entweder wird die endgültige Reservierung nach hinten verschoben oder eine vorläufige Reservierung später korrigiert.
 
-| Ansatz | Ablauf | Wann sinnvoll? |
+## Ablaufdiagramm: Ist-Zustand und drei Lösungen
+
+![Ist-Zustand und drei Lösungen: A reserviert nach der Vorbereitung, B zwischen Dateiauswahl und Auswertung, C korrigiert die vorläufige Reservierung](../diagrams/excel-vba-berichtsseiten/ablaeufe.svg)
+
+| Lösung | Wann wird reserviert? | Wann passt sie? |
 | --- | --- | --- |
-| **1. Vorlage liest und übergibt (empfohlen)** | Rohmappe einmal öffnen → Seitenzahl lesen und prüfen → Auswertung mit Seitenzahl und offener Rohmappe aufrufen → reservieren und kopieren. | Die Zahl steht bereits fest. Wenig Umbau und nur ein Öffnen der Rohdatei. |
-| **2. Auswertung bereitet vor und meldet zurück** | Vorlage ruft `TemperaturVorbereiten` auf → Auswertung liest die Rohdaten und erstellt den Ausgabebereich → Funktion meldet Seitenzahl und Bereich zurück → Vorlage reserviert und kopiert. | Die Auswertung bestimmt das Layout oder soll weiterhin allein Eigentümerin des Rohdatenimports sein. |
-| **3. Metadaten separat ablegen** | Rohdatenexport schreibt zusätzlich eine kleine CSV oder JSON mit Seitenzahl und Export-ID; die Vorlage liest zuerst diese Datei. | Die Rohmappe ist groß und die Seitenzahl wird merklich früher benötigt. Nur sinnvoll, wenn der Export beide Dateien konsistent erzeugt. |
+| **A · Vorbereiten, dann reservieren** | Nach Auswahl und erfolgreicher Auswertung, vor dem Kopieren. | **Meine Empfehlung**, wenn nur das Kopieren auf einen vorbereiteten Zielbereich angewiesen ist. |
+| **B · Reservieren vor der Auswertung** | Nach Auswahl und Lesen der Zahl, aber vor der eigentlichen Auswertung. | Wenn die Auswertung den bereits eingeplanten Zielbereich braucht. |
+| **C · Vorläufig reservieren und korrigieren** | Zwei Seiten wie bisher vor dem Dialog, danach auf die echte Zahl korrigieren. | Nur wenn der frühe Planungsschritt nicht verschoben werden kann. |
 
-## Ansatz 1: Zahl einmal lesen, dann weitergeben
+## A · Vorbereiten, dann reservieren (empfohlen)
 
-1. In der Rohmappe einen **arbeitsmappenweiten Namen** `Report_PageCount` für die einzelne Zelle anlegen. So kann sich die Zelladresse ändern, ohne dass VBA angepasst werden muss. Die Zahl muss beim Aufruf aktuell sein. Bei einer Formel aus den Rohdaten vorher gezielt neu berechnen oder einen verlässlich gespeicherten Wert exportieren.
-2. Die Rohmappe in derselben Excel-Instanz einmal öffnen oder die bereits geöffnete Mappe anhand ihres vollständigen Pfads wiederverwenden. Bei einer neu geöffneten Rohmappe reichen normalerweise `ReadOnly:=True` und `UpdateLinks:=0`, sofern die Seitenzahl keine Aktualisierung externer Verknüpfungen voraussetzt.
-3. Auswertung explizit per `Application.Run` aufrufen. Den vorhandenen automatischen Start der Auswertung, falls vorhanden, aus dieser Kette herausnehmen, damit sie nicht zu früh oder doppelt läuft. Keine Zustandsübergabe über `ActiveWorkbook`, globale Variablen oder Eingabezellen in der Auswertung.
-4. Erst nach erfolgreicher Vorbereitung den Platz im Bericht reservieren und den vereinbarten Ausgabebereich kopieren. Muss der Platz technisch schon vor der Auswertung reserviert werden, erst den Zähler prüfen und die Reservierung bei Fehler wieder entfernen.
-5. Nur die Mappen schließen, die dieser Ablauf selbst geöffnet hat. Einen Fehler der Auswertung im aufgerufenen Makro abfangen und als Ergebnis zurückgeben.
+**Modul 2** behält den bestehenden Explorer-Dialog, öffnet die gewählte Rohdatei einmal und liest sofort die Seitenzahl `N`, etwa aus dem arbeitsmappenweiten Namen `Report_PageCount`. Es prüft, dass `N` eine positive ganze Zahl innerhalb einer sinnvollen Obergrenze ist. Dann wertet es die Rohdaten aus und gibt `N` sowie Blattname und Adresse des fertigen Ausgabebereichs an die Vorlage zurück. Das bisherige Kopieren in den Bericht wird aus diesem Schritt herausgelöst.
 
-### VBA-Skizze
+**Berichtsvorlage:** Erst bei erfolgreicher Rückgabe mit `N` statt mit der festen `2` planen. Anschließend den tatsächlich vorbereiteten Bereich übernehmen. Falls die bestehende Planungsroutine zwingend aus dem versteckten Blatt liest, kann sie dort vor dem Planungslauf den validierten Wert erhalten. Wo möglich, ist `N` als Parameter besser: Das verhindert, dass ein alter Wert beim nächsten Lauf wiederverwendet wird. Die feste `2` darf kein stiller Ersatz für fehlende Metadaten sein.
 
-Die Beispielroutine erhält zwei bereits geöffnete Mappen. Das Auswertungsmakro liegt als öffentliche Funktion `TemperaturVorbereiten` in einem Standardmodul der Auswertungsmappe. Es nimmt `ByVal wbRoh As Workbook` und `ByVal seiten As Long` entgegen, baut den Ausgabebereich auf und gibt bei Erfolg einen leeren String zurück, bei Fehler eine Meldung. Die letzten beiden Aufrufe stehen für die vorhandenen, noch anzupassenden Routinen der Berichtsvorlage.
+### VBA-Skizze für die Schnittstelle
+
+`wbAuswertung` ist die bereits geöffnete Temperaturmappe in derselben Excel-Instanz. `TemperaturVorbereiten` ist eine öffentliche Funktion in deren Standardmodul. Sie gibt bei Erfolg `Array("OK", N, Blattname, Adresse)` zurück, bei Abbruch `Array("ABBRUCH")`, bei einem intern abgefangenen Fehler `Array("FEHLER", Meldung)`. Datei-Auswahl, Auswertung und Berichtsfunktionen bleiben projektspezifisch.
 
 ```vb
-Private Sub TemperaturKapitel(ByVal wbRoh As Workbook, ByVal wbAuswertung As Workbook)
+Private Sub TemperaturKapitel(ByVal wbAuswertung As Workbook)
+    Dim ergebnis As Variant
+    Dim quelle As Range
     Dim seiten As Long
-    Dim ergebnis As String
 
-    seiten = Berichtsseiten(wbRoh)
-    ergebnis = CStr(Application.Run( _
-        "'" & Replace(wbAuswertung.Name, "'", "''") & "'!TemperaturVorbereiten", _
-        wbRoh, seiten))
-    If Len(ergebnis) <> 0 Then
-        Err.Raise vbObjectError + 101, "TemperaturKapitel", ergebnis
-    End If
+    ergebnis = Application.Run("'" & Replace(wbAuswertung.Name, "'", "''") _
+        & "'!TemperaturVorbereiten")
 
+    Select Case CStr(ergebnis(0))
+        Case "ABBRUCH": Exit Sub
+        Case "FEHLER": Err.Raise vbObjectError + 101, , CStr(ergebnis(1))
+        Case "OK"
+            seiten = CLng(ergebnis(1)) ' In Modul 2 bereits geprüft
+        Case Else
+            Err.Raise vbObjectError + 102, , "Unbekannter Auswertungsstatus."
+    End Select
+
+    Set quelle = wbAuswertung.Worksheets(CStr(ergebnis(2))) _
+        .Range(CStr(ergebnis(3)))
     KapitelplatzReservieren ThisWorkbook, seiten
-    KapitelKopieren wbAuswertung, ThisWorkbook, seiten
+    KapitelKopieren quelle, ThisWorkbook
 End Sub
-
-Private Function Berichtsseiten(ByVal wbRoh As Workbook) As Long
-    Dim zelle As Range
-    Dim wert As Variant
-    Dim zahl As Double
-    Const MAX_SEITEN As Long = 100 ' An das Berichtslayout anpassen
-
-    On Error GoTo Ungueltig
-    Set zelle = wbRoh.Names("Report_PageCount").RefersToRange
-    If zelle.CountLarge <> 1 Then GoTo Ungueltig
-    wert = zelle.Value2
-    If IsError(wert) Or IsEmpty(wert) Then GoTo Ungueltig
-    If Not IsNumeric(wert) Then GoTo Ungueltig
-    zahl = CDbl(wert)
-    If zahl < 1 Or zahl > MAX_SEITEN Or zahl <> Fix(zahl) Then GoTo Ungueltig
-    Berichtsseiten = CLng(zahl)
-    Exit Function
-
-Ungueltig:
-    Err.Raise vbObjectError + 100, "Berichtsseiten", _
-        "Report_PageCount fehlt oder enthält keine gültige Seitenzahl."
-End Function
 ```
 
-## Seitenzahl und Kopierbereich getrennt behandeln
+Die beiden letzten Aufrufe stehen für vorhandene oder anzupassende Routinen. In der produktiven Vorlage Reservieren und Kopieren gemeinsam absichern: Bei einem Fehler nur die für diesen Lauf angelegte Reservierung und angefangene Ausgabe zurücknehmen. Die Auswertungsmappe offen halten, bis kopiert wurde. Falls die Auswertung heute beim Öffnen automatisch startet, den Berichtslauf stattdessen kontrolliert über die neue Funktion starten, damit die Verarbeitung nicht doppelt läuft.
 
-- **Feste Seitenblöcke:** Zwei Seiten durch `seiten` ersetzen. Die benötigten Zeilen aus fest definiertem Kopf und Zeilen pro Block berechnen. Deckblatt oder Anhänge nur einrechnen, wenn sie zu diesem Kapitel gehören.
-- **Variables Layout:** Neben der Seitenzahl den tatsächlichen Ausgabebereich übergeben, zum Beispiel per Blattname und Zelladresse. Die Seitenzahl allein sagt nicht, wie viele Zeilen kopiert werden müssen.
-- **Druckseiten:** Ein Druckbereich bestimmt, *was* gedruckt wird, nicht automatisch, *auf wie vielen Seiten*. Falls Excel beim Drucken umbricht, die Ausgabe mit den tatsächlichen Druckeinstellungen prüfen. Die von den Rohdaten gelieferte Zahl darf nur dann für die Reservierung verwendet werden, wenn sie dieselben Seiten zählt wie die Berichtsvorlage.
+## B · Reservieren vor der Auswertung
 
-## Kurztest für den Umbau
+Modul 2 wird in zwei Aufrufe aufgeteilt: `TemperaturDateiWaehlen` öffnet die Rohdatei und liefert `N` plus eine eindeutige Referenz auf den Lauf. Die Vorlage plant `N` Seiten ein und ruft dann `TemperaturAuswerten` auf. Dieser Aufruf nutzt dieselbe offene Rohmappe, ohne erneut einen Dialog zu zeigen, und meldet den Ausgabebereich zurück. Danach wird kopiert.
 
-| Testfall | Erwartung |
-| --- | --- |
-| 1, 2 und 5 Seiten | Genau diese Zahl wird in beiden Mappen verwendet; das folgende Kapitel rutscht korrekt nach. |
-| Zelle fehlt, leer, Fehlerwert, 0, 2,5 oder über dem Maximum | Verständliche Meldung; keine leeren Seiten werden reserviert. |
-| Auswertung scheitert oder Kopieren bricht ab | Keine halbfertigen Änderungen im Bericht zurücklassen. |
-| Zwei Durchläufe nacheinander (5, dann 1) | Keine alte Seitenzahl und keine übrigen Blöcke. |
+Die Rohmappe anhand des vollständigen Pfads oder über eine eindeutige Lauf-ID zuordnen, nicht über `ActiveWorkbook`. Die Laufdaten bei Abbruch, Fehler oder Erfolg zurücksetzen; nur selbst geöffnete Mappen schließen. Hat der Bericht schon reserviert und die Auswertung schlägt fehl, muss er die neu angelegte Reservierung wieder entfernen.
 
-Für den ersten Umbau reicht Ansatz 1: bestehende Rohdatenlogik behalten, die feste Seitenzahl durch den einmal gelesenen Wert ersetzen und mit fünf Seiten testen. Wenn die Auswertung später selbst über den Seitenumbruch entscheidet, auf Ansatz 2 wechseln.
+## C · Vorläufig reservieren und später korrigieren
+
+Die Vorlage behält ihre frühe Zwei-Seiten-Planung als **Platzhalter**. Modul 2 liest und prüft `N` wie bei A. Noch vor dem Kopieren vergrößert oder verkleinert die Vorlage das reservierte Kapitel um `N − 2`: bei `N = 5` drei Seiten ergänzen, bei `N = 1` eine überschüssige reservierte Seite entfernen. Betroffene Folgekapitel und Seitenumbrüche danach neu planen. Keine bereits befüllten Seiten eines anderen Kapitels löschen.
+
+Bei Abbruch oder Lesefehler die vorläufigen Änderungen zurücknehmen. Diese Variante ist am fehleranfälligsten, weil die Vorlage zuerst mit einer bewusst falschen Zahl planen und später zuverlässig korrigieren können muss.
+
+## Die zweite feste Zwei ebenfalls entfernen
+
+- **Reservierung:** `N` an die Planungsroutine geben oder den bisherigen Eintrag im versteckten Blatt vor der endgültigen Planung mit `N` befüllen.
+- **Kopieren:** Nicht nur die Reservierung anpassen. Bei gleich hohen Seitenblöcken `N` Blöcke berechnen; bei variablem Layout den tatsächlichen Ausgabebereich aus Modul 2 übernehmen. `N` ist die Anzahl der Berichtsseiten, nicht automatisch die Zahl der Excel-Zeilen.
+- **Prüfen:** Mit 1, 2 und 5 Seiten testen. Bei 5 müssen auch Seiten 3 bis 5 ankommen und das Folgekapitel muss richtig beginnen. Anschließend 5 → 1 im selben Excel testen, dann Dialogabbruch, fehlende oder ungültige Seitenzahl und einen Kopierfehler. Nichts darf vom vorherigen Lauf stehen bleiben.
 
 ## Referenzen
 
-- [Microsoft Learn: Application.Run](https://learn.microsoft.com/en-us/office/vba/api/excel.application.run)
-- [Microsoft Learn: Workbooks.Open](https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open)
-- [Microsoft Learn: Range.Value2](https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2)
-- [Microsoft Learn: PageSetup.PrintArea](https://learn.microsoft.com/de-de/office/vba/api/excel.pagesetup.printarea)
+- [Microsoft Learn: Dateiauswahl über Application.FileDialog](https://learn.microsoft.com/en-us/office/vba/api/excel.application.filedialog)
+- [Microsoft Learn: Makroaufruf und Rückgabewert mit Application.Run](https://learn.microsoft.com/en-us/office/vba/api/excel.application.run)
+- [Microsoft Learn: Zellwert mit Range.Value2 lesen](https://learn.microsoft.com/en-us/office/vba/api/excel.range.value2)
