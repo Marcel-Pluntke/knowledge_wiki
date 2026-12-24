@@ -8,7 +8,8 @@ describe('Müllhelden interaction',()=>{
   it('lets a child retry a wrong answer and advances after correct answers',()=>{
     vi.useFakeTimers();
     render(<WasteSortingGame/>);
-    fireEvent.click(screen.getByRole('button',{name:/Restmüll & Gelb/}));
+    expect(screen.getByText('1 / 10')).toBeVisible();
+    expect(screen.queryByRole('button',{name:/Bio/})).not.toBeInTheDocument();
     const first=cards.find(card=>screen.queryByRole('img',{name:card.name}))!;
     const left=screen.getByRole('button',{name:'Links: Restmüll'});
     const right=screen.getByRole('button',{name:'Rechts: Gelbe Tonne'});
@@ -27,7 +28,8 @@ describe('Müllhelden interaction',()=>{
     }
     expect(screen.getByRole('heading',{name:'Super, Müllheld!'})).toBeVisible();
     expect(screen.getByText('⭐ 9 gleich beim ersten Versuch!')).toBeVisible();
-    fireEvent.click(screen.getByRole('button',{name:'Andere Tonnen'}));
-    expect(screen.getByRole('heading',{name:'Welche Tonnen möchtest du üben?'})).toBeVisible();
+    fireEvent.click(screen.getByRole('button',{name:'Nochmal spielen'}));
+    expect(screen.getByText('1 / 10')).toBeVisible();
+    expect(screen.getByText('⭐ 0')).toBeVisible();
   });
 });
