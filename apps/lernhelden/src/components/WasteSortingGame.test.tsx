@@ -16,6 +16,7 @@ describe('Müllhelden interaction',()=>{
     fireEvent.click(first.bin==='rest'?right:left);
     expect(screen.getByRole('status')).toHaveTextContent('Probier die andere Tonne');
     expect(screen.getByRole('img',{name:first.name})).toBeVisible();
+    expect(screen.getByRole('img',{name:first.name}).tagName).toBe('IMG');
     fireEvent.click(first.bin==='rest'?left:right);
     expect(screen.getByRole('status')).toHaveTextContent('Richtig');
     act(()=>{vi.advanceTimersByTime(1100);});

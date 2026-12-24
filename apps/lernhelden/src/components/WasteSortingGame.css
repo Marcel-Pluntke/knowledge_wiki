@@ -41,3 +41,5 @@
 
 .waste-feedback.right,.waste-feedback.retry{display:flex;align-items:center;justify-content:center;gap:8px}.waste-result-icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:900;font-size:26px;background:#1f8245;color:#fff}.waste-feedback.retry .waste-result-icon{background:#f5bc47;color:#493315}
 @media(min-height:700px){.waste-object-svg{height:clamp(125px,39vw,175px)}}
+
+.waste-game .waste-photo{display:block;width:100%;height:clamp(128px,38vw,204px);object-fit:contain;object-position:center;border-radius:12px;pointer-events:none;user-select:none;-webkit-user-drag:none;background:#fff}.waste-game .waste-card{width:min(94%,365px);padding:10px 10px 13px}.waste-game .waste-card strong{font-size:clamp(15px,4vw,21px)}.waste-credits{padding-left:20px;text-align:left;overflow-wrap:anywhere}.waste-credits li{margin:8px 0}@media(min-height:740px){.waste-game .waste-photo{height:clamp(180px,44vw,245px)}}@media(max-height:650px){.waste-game .waste-photo{height:clamp(105px,29vw,145px)}.waste-game .waste-card{min-height:140px;padding:7px}}
