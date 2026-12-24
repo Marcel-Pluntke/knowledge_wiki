@@ -50,9 +50,9 @@ describe('isolated football integration', () => {
     Object.defineProperty(globalThis, 'localStorage', {configurable: true, writable: true, value: originalLocalStorage});
   });
 
-  it('offers football and flashcards as separate games and resolves their hash routes', () => {
+  it('offers football, flashcards and waste sorting as separate games and resolves their hash routes', () => {
     const {container} = render(<PlatformHome profile={createProfile('Testheld')}/>);
-    expect(container.querySelectorAll('.adventure-card')).toHaveLength(5);
+    expect(container.querySelectorAll('.adventure-card')).toHaveLength(6);
     expect(screen.getByRole('heading', {name: 'Karteikarten'})).toBeVisible();
     fireEvent.click(screen.getByRole('button', {name: /Karteikarten lernen/}));
     expect(location.hash).toBe('#/flashcards');
@@ -63,6 +63,10 @@ describe('isolated football integration', () => {
     fireEvent.click(screen.getByRole('button', {name: /Match starten/}));
     expect(location.hash).toBe('#/football');
     expect(readRoute()).toEqual({screen: 'football'});
+    expect(screen.getByRole('heading', {name: 'Müllhelden'})).toBeVisible();
+    fireEvent.click(screen.getByRole('button', {name: /Müll sortieren/}));
+    expect(location.hash).toBe('#/waste');
+    expect(readRoute()).toEqual({screen: 'waste'});
   });
 
   it('keeps football difficulty local without replacing the fraction provider', () => {
