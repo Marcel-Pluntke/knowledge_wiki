@@ -1,0 +1,40 @@
+.waste-game{--ink:#183827;--mint:#e7f7e9;max-width:560px;margin:0 auto 80px;padding:14px 14px 24px;color:var(--ink);background:var(--mint);border-radius:24px;min-height: min(660px,80vh);font-family:system-ui,sans-serif;overflow:hidden}
+.waste-game *{box-sizing:border-box}
+.waste-game h1,.waste-game h2,.waste-game p{color:var(--ink);margin:0}
+.waste-top{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px;margin-bottom:16px}
+.waste-top h1{font-size:clamp(18px,5vw,28px);text-align:center;white-space:nowrap}
+.waste-game button{font-family:inherit;min-height:44px;cursor:pointer;border:none;box-shadow:none;text-transform:none;font-weight:800;line-height:1.2}
+.waste-game button:focus-visible{outline:3px solid #2259ad;outline-offset:3px}
+.waste-game .waste-small{background:white;color:var(--ink);font-size:14px;padding:10px;border-radius:12px}
+.waste-menu{display:grid;gap:12px;text-align:center}
+.waste-menu h2,.waste-finish h2{font-size:clamp(20px,5vw,28px)}
+.waste-game .waste-mode{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;gap:8px;background:#fff;color:var(--ink);border:2px solid #b1dbb8;border-radius:20px;padding:8px;font-size:clamp(17px,4vw,22px);width:100%}
+.waste-mode small{display:block;color:#2d6c3e;margin:5px 0 0;font-size:15px}
+.waste-bin-svg{width:100%;height:auto;display:block}
+.waste-play{display:grid;justify-items:center;gap:9px}
+.waste-progress{display:flex;width:100%;align-items:center;gap:10px;font-weight:800}
+.waste-game progress{flex:1;min-width:0;height:14px;accent-color:#278a47}
+.waste-prompt{font-size:23px;font-weight:900}
+.waste-card{width:min(86%,340px);min-height:184px;padding:12px 12px 16px;display:grid;align-content:center;justify-items:center;gap:4px;background:white;border:3px solid #9ed5aa;border-radius:24px;box-shadow:0 6px 0 #c6e7c9;touch-action:none;user-select:none;cursor:grab;text-align:center;position:relative;z-index:1}
+.waste-card:active{cursor:grabbing}
+.waste-card strong{font-size:clamp(17px,5vw,25px);color:var(--ink)}
+.waste-card-correct{border-color:#239c4b;background:#f3fff2}
+.waste-object{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:clamp(76px,22vw,112px);line-height:1.2;pointer-events:none}
+.waste-feedback{min-height:32px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(14px,4vw,19px);color:#365d40}
+.waste-feedback.right{color:#176932}.waste-feedback.retry{color:#855400}
+.waste-targets{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:410px}
+.waste-game .waste-bin{background:#fff;color:var(--ink);border:3px solid #c0d8c6;display:grid;justify-items:center;gap:4px;border-radius:18px;padding:5px 8px;font-size:clamp(16px,4vw,22px)}
+.waste-game .waste-bin--yellow{background:#fff4bb;border-color:#e4c444}
+.waste-game .waste-bin--bio{background:#d6f5da;border-color:#76bc81}
+.waste-bin .waste-bin-svg{height:clamp(94px,27vw,140px);width:auto}
+.waste-bin span{font-size:18px}
+.waste-game .waste-bin:disabled{opacity:1;cursor:default}
+.waste-finish{display:grid;gap:18px;justify-items:center;text-align:center;padding:24px 12px;font-size:20px}
+.waste-celebrate{font-size:92px}
+.waste-game .waste-primary{background:#21864a;color:white;padding:16px 24px;font-size:20px;border-radius:16px}
+.waste-source{margin-top:20px;font-size:12px;color:#365d40;line-height:1.5}
+.waste-source a{color:#145c35;text-decoration:underline}
+@media(min-height:760px){.waste-card{min-height:230px}.waste-play{gap:15px}}
+@media(max-height:650px){.waste-game{padding-top:7px}.waste-top{margin-bottom:5px}.waste-card{min-height:135px}.waste-object{font-size:76px}.waste-bin .waste-bin-svg{height:88px}.waste-play{gap:6px}}
+
+.waste-object-svg{height:clamp(90px,27vw,140px);width:auto;pointer-events:none;display:block}@media(max-height:650px){.waste-object-svg{height:90px}}
