@@ -18,13 +18,13 @@ describe('Müllhelden interaction',()=>{
     expect(screen.getByRole('img',{name:first.name})).toBeVisible();
     fireEvent.click(first.bin==='rest'?left:right);
     expect(screen.getByRole('status')).toHaveTextContent('Richtig');
-    act(()=>{vi.advanceTimersByTime(850);});
+    act(()=>{vi.advanceTimersByTime(1100);});
     expect(screen.getByText('2 / 10')).toBeVisible();
     expect(screen.getByText('⭐ 0')).toBeVisible();
     for(let i=1;i<10;i++){
       const current=cards.find(card=>screen.queryByRole('img',{name:card.name}))!;
       fireEvent.click(screen.getByRole('button',{name:current.bin==='rest'?'Links: Restmüll':'Rechts: Gelbe Tonne'}));
-      act(()=>{vi.advanceTimersByTime(850);});
+      act(()=>{vi.advanceTimersByTime(1100);});
     }
     expect(screen.getByRole('heading',{name:'Super, Müllheld!'})).toBeVisible();
     expect(screen.getByText('⭐ 9 gleich beim ersten Versuch!')).toBeVisible();

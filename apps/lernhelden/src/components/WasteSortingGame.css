@@ -38,3 +38,6 @@
 @media(max-height:650px){.waste-game{padding-top:7px}.waste-top{margin-bottom:5px}.waste-card{min-height:135px}.waste-object{font-size:76px}.waste-bin .waste-bin-svg{height:88px}.waste-play{gap:6px}}
 
 .waste-object-svg{height:clamp(90px,27vw,140px);width:auto;pointer-events:none;display:block}@media(max-height:650px){.waste-object-svg{height:90px}}
+
+.waste-feedback.right,.waste-feedback.retry{display:flex;align-items:center;justify-content:center;gap:8px}.waste-result-icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:900;font-size:26px;background:#1f8245;color:#fff}.waste-feedback.retry .waste-result-icon{background:#f5bc47;color:#493315}
+@media(min-height:700px){.waste-object-svg{height:clamp(125px,39vw,175px)}}

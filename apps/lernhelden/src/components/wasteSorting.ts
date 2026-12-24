@@ -5,24 +5,24 @@ export const bins = {
   yellow:{name:'Gelbe Tonne', color:'#ffd43b'},
 } as const;
 export const cards: WasteCard[] = [
-  {id:'tissue',name:'Benutztes Taschentuch',picture:'🤧',bin:'rest'},
+  {id:'tissue',name:'Dreckiges Taschentuch',picture:'🤧',bin:'rest'},
   {id:'diaper',name:'Windel',picture:'🩲',bin:'rest'},
   {id:'sock',name:'Kaputte Socke',picture:'🧦',bin:'rest'},
-  {id:'bandage',name:'Benutztes Pflaster',picture:'🩹',bin:'rest'},
-  {id:'sponge',name:'Alter Putzschwamm',picture:'🧽',bin:'rest'},
+  {id:'bandage',name:'Altes Pflaster',picture:'🩹',bin:'rest'},
+  {id:'sponge',name:'Dreckiger Schwamm',picture:'🧽',bin:'rest'},
   {id:'ceramic',name:'Kaputter Porzellanteller',picture:'🍽️',bin:'rest'},
-  {id:'plush',name:'Kaputtes Kuscheltier',picture:'🧸',bin:'rest'},
-  {id:'shoe',name:'Kaputter Schuh',picture:'👟',bin:'rest'},
+  {id:'swab',name:'Benutztes Wattestäbchen',picture:'🧼',bin:'rest'},
+  {id:'candle',name:'Kerzenrest',picture:'🕯️',bin:'rest'},
   {id:'can',name:'Leere Konservendose',picture:'🥫',bin:'yellow'},
   {id:'carton',name:'Leerer Saftkarton',picture:'🧃',bin:'yellow'},
   {id:'shampoo',name:'Leere Shampooflasche',picture:'🧴',bin:'yellow'},
   {id:'bag',name:'Leere Plastiktüte',picture:'🛍️',bin:'yellow'},
   {id:'cup',name:'Leerer Joghurtbecher',picture:'🥛',bin:'yellow'},
   {id:'toothbrush',name:'Alte Zahnbürste',picture:'🪥',bin:'yellow'},
-  {id:'screw',name:'Metallschraube',picture:'🔩',bin:'yellow'},
-  {id:'fork',name:'Plastikgabel',picture:'🍴',bin:'yellow'},
+  {id:'wrapper',name:'Leeres Bonbonpapier',picture:'🍬',bin:'yellow'},
+  {id:'tube',name:'Leere Zahnpastatube',picture:'🪥',bin:'yellow'},
   {id:'bottle',name:'Leere Spülmittelflasche',picture:'🧴',bin:'yellow'},
-  {id:'plastic-pot',name:'Leerer Kunststoff-Blumentopf',picture:'🪴',bin:'yellow'},
+  {id:'tub',name:'Leere Margarinedose',picture:'🧈',bin:'yellow'},
 ];
 function shuffle<T>(values:readonly T[],random:()=>number):T[]{
   const copy=[...values];
